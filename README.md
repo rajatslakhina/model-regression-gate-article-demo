@@ -3,7 +3,7 @@
 The model under your coding agent or app feature has its own release schedule. This package gives an iOS team a release rule for it: **check every pinned model ID against its retirement date, and let a model change through only when no golden task dropped by more than your tolerance.**
 
 Companion demo for the article *Your iOS Team's AI Model Can Regress Without a Version Bump. Gate It Like a Dependency.*
-Article: (added after publish)
+Article: [Your iOS Team's AI Model Can Regress Without a Version Bump. Gate It Like a Dependency.](https://medium.com/@er.rajatlakhina/your-ios-teams-ai-model-can-regress-without-a-version-bump-gate-it-like-a-dependency-c539b2c20813)
 
 It contains:
 
@@ -191,7 +191,7 @@ What actually ran for this version, on 18 Dec 2026, on a Mac with Xcode 27.3 / S
 - Clean build (`rm -rf .build`) with `swift build -Xswiftc -warnings-as-errors`, library and tests: no warnings.
 - `swift test`: 47 tests in 3 suites passed, also with `TZ=America/Los_Angeles` and `TZ=Asia/Kolkata`.
 - `Scripts/simulator-run.sh` on a fresh iPhone 18 Pro Simulator (iOS 27.3): the app built, launched on each of the three tabs and stayed running; the screenshots in `Demo/Screenshots` come from that run.
-- CI: see the [Actions tab](https://github.com/rajatslakhina/model-regression-gate-article-demo/actions) (`library` job: build with warnings as errors and tests in three time zones; `demo-on-simulator` job: the same Simulator script).
+- CI on GitHub Actions (macos-26 runners), first push: both jobs passed. `library` built with warnings as errors and ran the 47 tests in the default, Los Angeles and Kolkata time zones; `demo-on-simulator` ran the same Simulator script and uploaded the three screenshots. Current status: the [Actions tab](https://github.com/rajatslakhina/model-regression-gate-article-demo/actions).
 
 `docs/images` holds the article's header and overview diagram.
 

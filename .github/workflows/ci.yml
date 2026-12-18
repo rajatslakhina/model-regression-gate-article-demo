@@ -1,0 +1,53 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  library:
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Select the newest installed Xcode
+        run: sudo xcode-select -s "$(ls -d /Applications/Xcode_*.app | grep -E '/Xcode_[0-9]+(\.[0-9]+)*\.app$' | sort -V | tail -1)"
+      - name: Toolchain
+        run: xcodebuild -version && swift --version
+      - name: swift build (warnings as errors, library and tests)
+        run: swift build -Xswiftc -warnings-as-errors && swift build --build-tests -Xswiftc -warnings-as-errors
+      - name: swift test
+        run: swift test
+      - name: swift test in time zones west and east of UTC
+        run: TZ=America/Los_Angeles swift test && TZ=Asia/Kolkata swift test
+
+  demo-on-simulator:
+    runs-on: macos-26
+    timeout-minutes: 45
+    needs: library
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Select the newest installed Xcode
+        run: sudo xcode-select -s "$(ls -d /Applications/Xcode_*.app | grep -E '/Xcode_[0-9]+(\.[0-9]+)*\.app$' | sort -V | tail -1)"
+      - name: Toolchain and Simulator runtimes
+        run: xcodebuild -version && xcrun simctl list runtimes available
+      - name: Build the demo, launch all three screens on iOS Simulator, take screenshots
+        run: SHOTS=build/screenshots bash Scripts/simulator-run.sh Debug
+      - name: Upload screenshots and build log
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: simulator-screenshots
+          path: |
+            build/screenshots
+            build-xcodebuild.log
+          if-no-files-found: ignore
